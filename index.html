@@ -1,0 +1,692 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>운동 기록</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: a gym logbook. Form on the left to fill in between sets, dated history on the right; one column on a phone. */
+:root{
+  --bg:#EDF0F2; --surface:#FFFFFF; --surface-2:#E3E8EB; --ink:#151A1F; --ink-2:#4B5660; --line:#CBD3D9;
+  --accent:#1B6F82; --accent-ink:#FFFFFF; --accent-soft:#D5EBF0; --bad:#B3392F;
+  --display:"Barlow Condensed","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1317; --surface:#181E24; --surface-2:#222A32; --ink:#E8EDF0; --ink-2:#9AA6B0; --line:#2C363F;
+    --accent:#5CC0D6; --accent-ink:#06222A; --accent-soft:#16333B; --bad:#E8736A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1317; --surface:#181E24; --surface-2:#222A32; --ink:#E8EDF0; --ink-2:#9AA6B0; --line:#2C363F;
+  --accent:#5CC0D6; --accent-ink:#06222A; --accent-soft:#16333B; --bad:#E8736A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:18px}
+.eyebrow{font:600 12px/1 var(--display);letter-spacing:.2em;color:var(--accent)}
+h1{font:700 44px/1 var(--display);margin:8px 0 0}
+.today{font:600 22px/1 var(--display);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin-bottom:24px}
+.stat{padding:12px 0 12px 14px;border-left:1px solid var(--line);min-width:0}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font:700 30px/1.1 var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat span{font-size:12px;color:var(--ink-2)}
+.layout{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.layout{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start;gap:40px}}
+h2{font:700 26px/1.2 var(--display);margin:0;text-wrap:balance}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:16px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:grid;gap:4px;min-width:0}
+.field>span,legend{font-size:12px;color:var(--ink-2);letter-spacing:.02em}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:6px}
+legend{padding:0;margin-bottom:6px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 12px;height:44px;width:100%;min-width:0}
+textarea{height:auto;padding:10px 12px;resize:vertical;line-height:1.5}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=number]{font-variant-numeric:tabular-nums}
+.wide{grid-column:1/-1}
+.datebar{display:flex;gap:8px;align-items:center}
+.datebar input{flex:1;min-width:0;padding:0 8px}
+.step{flex:none;width:40px;height:44px;border:1px solid var(--line);background:transparent;border-radius:8px;font:600 24px/1 var(--display)}
+.step:hover{background:var(--surface-2)}
+#d-today{flex:none;padding:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chip{height:36px;padding:0 14px;border:1px solid var(--line);background:transparent;border-radius:999px;font-size:14px}
+.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ex{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}
+.ex-head{display:flex;gap:8px;align-items:center}
+.ex-head input{font-weight:700}
+.ex-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.msel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+.msel select{height:32px;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 6px}
+.oxrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px}
+.oxlabel{flex:1 1 100%;font-size:13px;color:var(--ink-2)}
+.oxbtn{height:40px;padding:0 14px;border:1px solid var(--line);background:transparent;border-radius:8px;font-weight:700;font-size:14px}
+.oxbtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.oxbtn.x[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{margin:0;font-size:12px;color:var(--ink-2)}
+.pill{display:inline-block;padding:0 8px;border-radius:999px;font-size:12px;line-height:18px;border:1px solid var(--line);color:var(--ink-2)}
+.pill.o{border-color:var(--accent);color:var(--accent)}
+.pill.x{border-color:var(--ink);color:var(--ink)}
+.hint{margin:0;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.hint:empty{display:none}
+.set-head,.set{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 48px 40px;gap:8px;align-items:center}
+.set input{padding:0 8px}
+.set-head{font-size:12px;color:var(--ink-2)}
+.sets{display:grid;gap:8px}
+.set-group{display:grid;gap:6px}
+.set.drop .setn{font:500 16px/1 var(--body)}
+.addw{height:44px;padding:0;border:1px dashed var(--line);background:transparent;border-radius:8px;font-size:12.5px;color:var(--ink-2)}
+.addw:hover{color:var(--ink);border-color:var(--ink-2)}
+.set-head span:first-child,.setn{text-align:center}
+.setn{font:600 18px/1 var(--display);color:var(--ink-2)}
+.btn{height:44px;padding:0 16px;border-radius:8px;font-weight:700;border:1px solid transparent}
+.btn.sm{height:36px;font-size:14px;padding:0 12px}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.ghost:hover{background:var(--surface-2)}
+.ex-actions{display:flex;gap:8px;flex-wrap:wrap}
+.icon{width:40px;height:44px;border:0;background:transparent;color:var(--ink-2);font-size:20px;border-radius:8px}
+.icon:hover{color:var(--bad)}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.seg button{height:44px;border:1px solid var(--line);background:transparent;border-radius:8px;font:600 18px/1 var(--display)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
+.note{margin:0;padding:8px 12px;border-radius:8px;background:var(--accent-soft);font-size:13px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#status{font-size:13px;color:var(--ink-2)}
+#status.err{color:var(--bad)}
+.bk{display:flex;gap:6px;flex-wrap:wrap}.bkin{display:inline-flex;align-items:center;cursor:pointer}
+.hist-head{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.entry{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.entry-date .md{display:block;font:700 28px/1 var(--display);font-variant-numeric:tabular-nums}
+.entry-date .wd{font-size:13px;color:var(--ink-2)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tag{padding:1px 9px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink)}
+.dots{display:inline-flex;gap:3px;align-items:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.lifts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.lifts b{font-weight:700}
+.lifts span{color:var(--ink-2);font-size:13.5px;font-variant-numeric:tabular-nums}
+.memo{margin:10px 0 0;font-size:13.5px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.entry-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.entry-actions .btn{height:34px;font-size:13px;padding:0 12px}
+.entry-actions .danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+@media (max-width:520px){
+  .entry{grid-template-columns:52px minmax(0,1fr)}
+  .entry-actions{grid-column:2;flex-direction:row}
+  h1{font-size:38px}
+}
+.empty{margin:18px 0;color:var(--ink-2)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.pager-n{font:600 18px/1 var(--display);color:var(--ink-2);font-variant-numeric:tabular-nums;text-align:center}
+.pager .btn:disabled{opacity:.4;cursor:not-allowed}
+.weeklabel{margin:0 0 4px;font:600 19px/1.3 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">TRAINING LOG</div>
+      <h1>운동 기록</h1>
+    </div>
+    <div class="today" id="today"></div>
+  </header>
+
+  <div class="stats" aria-label="이번 주 요약">
+    <div class="stat"><b id="st-week">–</b><span>이번 주 운동</span></div>
+    <div class="stat"><b id="st-vol">–</b><span>이번 주 총 볼륨</span></div>
+    <div class="stat"><b id="st-all">–</b><span>전체 기록</span></div>
+  </div>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="form-title">
+      <h2 id="form-title">오늘 한 운동</h2>
+      <div class="two">
+        <div class="field wide"><span>날짜</span><div class="datebar"><button type="button" class="step" id="d-prev" aria-label="전날">‹</button><input type="date" id="f-date" aria-label="날짜"><button type="button" class="step" id="d-next" aria-label="다음날">›</button><button type="button" class="btn ghost" id="d-today">오늘</button></div></div>
+        <label class="field"><span>운동 시간(분)</span><input type="number" id="f-duration" inputmode="numeric" min="0" max="600" placeholder="예: 70"></label>
+      </div>
+      <p id="date-note" class="note" hidden>이 날짜에 이미 저장된 기록이 있어요. 지금 저장하면 그 기록을 덮어씁니다.</p>
+      <fieldset><legend>부위</legend><div class="chips" id="chips"></div></fieldset>
+      <p class="legend">저장하면 각 부위의 마지막 종목 아래에 "더 할 수 있었나요?" 표시가 나타나요. O: 더 할 수 있었음 · X: 더 할 수 없었음. 부위는 종목 이름으로 자동 분류되고, 틀리면 종목 위 부위 칸에서 바꿀 수 있어요.</p>
+      <div id="exercises"></div>
+      <div><button type="button" id="add-ex" class="btn ghost">+ 종목 추가</button></div>
+      <fieldset>
+        <legend>컨디션</legend>
+        <div class="seg" id="cond"></div>
+        <div class="scale"><span>1 매우 나쁨</span><span>5 매우 좋음</span></div>
+      </fieldset>
+      <label class="field"><span>메모</span><textarea id="f-memo" rows="3" placeholder="느낀 점, 아팠던 곳, 다음에 바꿀 것"></textarea></label>
+      <div class="actions">
+        <button type="button" id="save" class="btn primary" disabled>저장</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section aria-labelledby="hist-title">
+      <div class="hist-head"><h2 id="hist-title">지난 기록</h2><div class="bk"><button type="button" class="btn ghost sm" id="bk-out">백업 저장</button><label class="btn ghost sm bkin">백업 불러오기<input type="file" id="bk-in" accept=".json,application/json" hidden></label></div></div>
+      <p class="note" style="margin-bottom:10px">이 파일 버전은 기록을 <b>지금 쓰는 기기의 브라우저</b>에만 저장해요. 다른 기기로 옮기거나 브라우저 데이터를 지우기 전에는 백업 저장을 해 두세요.</p>
+      <p id="week-label" class="weeklabel" hidden></p>
+      <p id="load-note" class="note" hidden>기록을 아직 불러오지 못했어요. 네트워크 연결을 확인해 주세요.</p>
+      <div id="hist"><p class="empty">기록을 불러오는 중…</p></div>
+      <nav id="pager" class="pager" aria-label="지난 기록 페이지" hidden></nav>
+    </section>
+  </div>
+</div>
+<datalist id="names"></datalist>
+
+<script>
+(function(){
+'use strict';
+var DAYS=['일','월','화','수','목','금','토'];
+var FOCI=['가슴','등','어깨','하체','이두','삼두','코어','유산소','기타'];
+var COMMON=['벤치프레스','스쿼트','데드리프트','오버헤드프레스','랫풀다운','바벨로우','레그프레스','풀업','덤벨컬','플랭크'];
+var $=function(id){return document.getElementById(id)};
+var pad=function(n){return String(n).padStart(2,'0')};
+var ymd=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var parseYmd=function(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+var mdw=function(s){var d=parseYmd(s);return{md:(d.getMonth()+1)+'/'+d.getDate(),wd:DAYS[d.getDay()]+'요일'}};
+var num=function(v){var n=parseFloat(v);return isFinite(n)?n:0};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function h(tag,attrs){
+  var e=document.createElement(tag);
+  attrs=attrs||{};
+  for(var k in attrs){
+    var v=attrs[k];
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2).toLowerCase(),v);
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(var i=2;i<arguments.length;i++){
+    var kids=[].concat(arguments[i]);
+    for(var j=0;j<kids.length;j++){
+      var c=kids[j];
+      if(c==null||c===false)continue;
+      e.append(c.nodeType?c:document.createTextNode(c));
+    }
+  }
+  return e;
+}
+
+var sessions=new Map();
+var histPage=0;
+var db=null,canWrite=true,saving=false,dirty=false,loadedFor=null,loaded=false;
+var draft=newDraft(ymd(new Date()));
+
+function blankSet(){return{kg:'',reps:'',drops:[]}}
+function newDraft(date){return{date:date,focus:[],exercises:[{name:'',sets:[blankSet()]}],durationMin:'',condition:0,memo:'',more:{}}}
+
+/* ---------- muscle groups ---------- */
+var MUSCLE_RULES=[
+  ['유산소',/러닝|런닝|트레드밀|천국의계단|스텝밀|사이클|자전거|로잉머신|인터벌|걷기|조깅|유산소|일립티컬|크로스트레이너|버피/],
+  ['코어',/플랭크|크런치|싯업|레그레이즈|니레이즈|행잉|복근|코어|러시안트위스트|바이시클|롤아웃|월드그레이티스트/],
+  ['하체',/스쿼트|레그|런지|힙|글루트|카프|종아리|햄스트링|대퇴|불가리안|스텝업|루마니안|스티프|브릿지|어덕터|어브덕터|고블릿/],
+  ['삼두',/트라이셉|삼두|킥백|푸[시쉬]?다운|스컬|프렌치|클로즈그립|라잉익스텐션/],
+  ['이두',/바이셉|이두|컬|프리처|스콧|컨센트레이션/],
+  ['어깨',/숄더|어깨|레터럴|사이드레이즈|프론트레이즈|리어델트|리버스펙|업라이트|오버헤드|밀리터리|아놀드|델트|페이스풀/],
+  ['등',/랫풀|풀다운|풀업|친업|턱걸이|로우|데드리프트|데드|풀오버|슈러그|백익스텐션|굿모닝|티바/],
+  ['가슴',/벤치|체스트|펙|플라이|푸[시쉬]업|딥스|크로스오버|인클라인|디클라인/]
+];
+function classify(name){
+  var n=String(name||'').replace(/\s+/g,'').toLowerCase();
+  if(!n)return '기타';
+  for(var i=0;i<MUSCLE_RULES.length;i++)if(MUSCLE_RULES[i][1].test(n))return MUSCLE_RULES[i][0];
+  return '기타';
+}
+function muscleOf(ex){return ex.auto===false&&ex.muscle?ex.muscle:classify(ex.name)}
+function recMuscle(ex){return ex.muscle||classify(ex.name)}
+function loadMore(s){
+  var m={};
+  Object.keys(s.more||{}).forEach(function(k){if(s.more[k]==='O'||s.more[k]==='X')m[k]=s.more[k]});
+  (s.exercises||[]).forEach(function(ex){
+    if(ex.more==='O'||ex.more==='X'){var k=recMuscle(ex);if(!m[k])m[k]=ex.more}
+  });
+  return m;
+}
+function moreFor(exs){
+  var dm=draft.more||{},out={},any=false;
+  exs.forEach(function(ex){
+    var v=dm[ex.muscle];
+    if(v==='O'||v==='X'){out[ex.muscle]=v;any=true}
+  });
+  return any?out:null;
+}
+
+/* ---------- formatting ---------- */
+function segsOf(s){return[{kg:s.kg,reps:s.reps}].concat(s.drops||[])}
+function fmtSets(sets){
+  var groups=[];
+  sets.forEach(function(s){
+    var segs=segsOf(s);
+    var key=segs.map(function(x){return x.kg+'x'+x.reps}).join('|');
+    var g=groups[groups.length-1];
+    if(g&&g.key===key)g.n++;else groups.push({key:key,segs:segs,n:1});
+  });
+  return groups.map(function(g){
+    var t=g.segs.map(function(x){return (x.kg>0?x.kg+'kg':'맨몸')+' × '+x.reps+'회'}).join(' → ');
+    return g.n>1?t+' ('+g.n+'세트)':t;
+  }).join(' / ');
+}
+function volume(s){
+  var v=0;
+  (s.exercises||[]).forEach(function(ex){(ex.sets||[]).forEach(function(x){
+    segsOf(x).forEach(function(y){v+=num(y.kg)*num(y.reps)});
+  })});
+  return v;
+}
+function lastSets(name,before){
+  var key=name.trim().toLowerCase();
+  if(!key)return null;
+  var dates=Array.from(sessions.keys()).sort().reverse();
+  for(var i=0;i<dates.length;i++){
+    if(dates[i]>=before)continue;
+    var s=sessions.get(dates[i]);
+    var ex=(s.exercises||[]).find(function(e){return String(e.name||'').trim().toLowerCase()===key});
+    if(ex&&ex.sets&&ex.sets.length)return{date:dates[i],sets:ex.sets};
+  }
+  return null;
+}
+function hintText(name){
+  var l=lastSets(name,draft.date);
+  return l?'지난번 '+mdw(l.date).md+' · '+fmtSets(l.sets):'';
+}
+
+/* ---------- form ---------- */
+function syncStatic(){
+  $('f-date').value=draft.date;
+  $('f-duration').value=draft.durationMin;
+  $('f-memo').value=draft.memo;
+  renderChips();renderCond();renderExercises();updateDateNote();
+}
+function renderChips(){
+  $('chips').replaceChildren.apply($('chips'),FOCI.map(function(f){
+    return h('button',{type:'button',class:'chip','aria-pressed':String(draft.focus.indexOf(f)>=0),onClick:function(){
+      var i=draft.focus.indexOf(f);
+      if(i>=0)draft.focus.splice(i,1);else draft.focus.push(f);
+      dirty=true;renderChips();
+    }},f);
+  }));
+}
+function renderCond(){
+  $('cond').replaceChildren.apply($('cond'),[1,2,3,4,5].map(function(n){
+    return h('button',{type:'button','aria-pressed':String(draft.condition===n),'aria-label':'컨디션 '+n,onClick:function(){
+      draft.condition=draft.condition===n?0:n;dirty=true;renderCond();
+    }},String(n));
+  }));
+}
+function renderExercises(){
+  var box=$('exercises');
+  box.replaceChildren();
+  draft.exercises.forEach(function(ex,i){
+    var hint=h('p',{class:'hint',id:'ex'+i+'-hint'},hintText(ex.name));
+    var name=h('input',{type:'text',id:'ex'+i+'-name',list:'names',autocomplete:'off',lang:'ko',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:'종목 이름 (예: 벤치프레스)',value:ex.name,'aria-label':(i+1)+'번째 종목 이름',onInput:function(e){
+      ex.name=e.target.value;dirty=true;hint.textContent=hintText(ex.name);
+    },onChange:function(){
+      var sl=$('ex'+i+'-muscle');
+      if(sl)sl.value=muscleOf(ex);
+      refreshOx();
+    }});
+    var sel=h('select',{id:'ex'+i+'-muscle','aria-label':(i+1)+'번째 종목 부위',onChange:function(e){
+      ex.muscle=e.target.value;ex.auto=false;dirty=true;refreshOx();
+    }},FOCI.map(function(m){return h('option',{value:m,selected:m===muscleOf(ex)},m)}));
+    function pickMore(v){
+      var m=muscleOf(ex);
+      draft.more=draft.more||{};
+      draft.more[m]=draft.more[m]===v?'':v;
+      dirty=true;refreshOx();
+    }
+    var oxrow=h('div',{class:'oxrow',id:'ex'+i+'-oxrow',hidden:true,role:'group','aria-label':'부위 운동 마무리 표시'},
+      h('span',{class:'oxlabel'},''),
+      h('button',{type:'button',class:'oxbtn','data-v':'O','aria-pressed':'false',onClick:function(){pickMore('O')}},'O 더 할 수 있었음'),
+      h('button',{type:'button',class:'oxbtn x','data-v':'X','aria-pressed':'false',onClick:function(){pickMore('X')}},'X 더 할 수 없었음'));
+    var rmEx=h('button',{type:'button',class:'icon',title:'종목 삭제','aria-label':(i+1)+'번째 종목 삭제',onClick:function(){
+      draft.exercises.splice(i,1);
+      if(!draft.exercises.length)draft.exercises.push({name:'',sets:[blankSet()]});
+      dirty=true;renderExercises();
+    }},'×');
+    var sets=h('div',{class:'sets'});
+    sets.append(h('div',{class:'set-head'},h('span',null,'세트'),h('span',null,'무게(kg)'),h('span',null,'횟수'),h('span',null,''),h('span',null,'')));
+    ex.sets.forEach(function(s,j){
+      var kg=h('input',{type:'number',inputmode:'decimal',step:'0.5',min:'0',id:'ex'+i+'-s'+j+'-kg',placeholder:'0',value:s.kg,'aria-label':(j+1)+'세트 무게(kg), 맨몸은 0',onInput:function(e){s.kg=e.target.value;dirty=true}});
+      var reps=h('input',{type:'number',inputmode:'numeric',step:'1',min:'0',id:'ex'+i+'-s'+j+'-reps',placeholder:'0',value:s.reps,'aria-label':(j+1)+'세트 횟수',onInput:function(e){s.reps=e.target.value;dirty=true}});
+      var rm=h('button',{type:'button',class:'icon',title:'세트 삭제','aria-label':(j+1)+'세트 삭제',onClick:function(){
+        ex.sets.splice(j,1);
+        if(!ex.sets.length)ex.sets.push(blankSet());
+        dirty=true;renderExercises();
+      }},'×');
+      s.drops=s.drops||[];
+      var addw=h('button',{type:'button',class:'addw',title:'이 세트에 무게 추가','aria-label':(j+1)+'세트에 무게 추가',onClick:function(){
+        s.drops.push({kg:'',reps:''});dirty=true;renderExercises();
+        var el=$('ex'+i+'-s'+j+'-d'+(s.drops.length-1)+'-kg');
+        if(el)el.focus();
+      }},'+무게');
+      var group=h('div',{class:'set-group'},h('div',{class:'set'},h('span',{class:'setn'},String(j+1)),kg,reps,addw,rm));
+      s.drops.forEach(function(dr,k){
+        var dkg=h('input',{type:'number',inputmode:'decimal',step:'0.5',min:'0',id:'ex'+i+'-s'+j+'-d'+k+'-kg',placeholder:'0',value:dr.kg,'aria-label':(j+1)+'세트 '+(k+1)+'번째 바꾼 무게(kg)',onInput:function(e){dr.kg=e.target.value;dirty=true}});
+        var dreps=h('input',{type:'number',inputmode:'numeric',step:'1',min:'0',id:'ex'+i+'-s'+j+'-d'+k+'-reps',placeholder:'0',value:dr.reps,'aria-label':(j+1)+'세트 '+(k+1)+'번째 바꾼 무게 횟수',onInput:function(e){dr.reps=e.target.value;dirty=true}});
+        var drm=h('button',{type:'button',class:'icon',title:'바꾼 무게 삭제','aria-label':(j+1)+'세트 '+(k+1)+'번째 바꾼 무게 삭제',onClick:function(){
+          s.drops.splice(k,1);dirty=true;renderExercises();
+        }},'×');
+        group.append(h('div',{class:'set drop'},h('span',{class:'setn'},'↳'),dkg,dreps,h('span'),drm));
+      });
+      sets.append(group);
+    });
+    var addSet=h('button',{type:'button',class:'btn ghost sm',onClick:function(){
+      var last=ex.sets[ex.sets.length-1]||blankSet();
+      ex.sets.push({kg:last.kg,reps:last.reps,drops:(last.drops||[]).map(function(d){return{kg:d.kg,reps:d.reps}})});
+      dirty=true;renderExercises();
+      var el=$('ex'+i+'-s'+(ex.sets.length-1)+'-reps');
+      if(el)el.focus();
+    }},'+ 세트 (직전 값 복사)');
+    box.append(h('div',{class:'ex'},
+      h('div',{class:'ex-head'},name,rmEx),
+      h('div',{class:'ex-meta'},h('label',{class:'msel'},h('span',null,'부위'),sel),hint),
+      sets,
+      h('div',{class:'ex-actions'},addSet),
+      oxrow));
+  });
+  refreshOx();
+}
+function refreshOx(){
+  draft.more=draft.more||{};
+  var last={};
+  draft.exercises.forEach(function(ex,i){if(ex.name.trim())last[muscleOf(ex)]=i});
+  var saved=loadedFor===draft.date;
+  draft.exercises.forEach(function(ex,i){
+    var row=$('ex'+i+'-oxrow');
+    if(!row)return;
+    var m=muscleOf(ex);
+    var show=saved&&ex.name.trim()!==''&&last[m]===i;
+    row.hidden=!show;
+    if(!show)return;
+    var v=draft.more[m]||'';
+    row.querySelector('.oxlabel').textContent=m+' 운동 마무리 · 더 할 수 있었나요?';
+    row.querySelector('[data-v="O"]').setAttribute('aria-pressed',String(v==='O'));
+    row.querySelector('[data-v="X"]').setAttribute('aria-pressed',String(v==='X'));
+  });
+}
+function refreshHints(){
+  draft.exercises.forEach(function(ex,i){var el=$('ex'+i+'-hint');if(el)el.textContent=hintText(ex.name)});
+}
+function refreshNames(){
+  var set=new Set(COMMON);
+  sessions.forEach(function(s){(s.exercises||[]).forEach(function(e){if(e.name)set.add(e.name)})});
+  $('names').replaceChildren.apply($('names'),Array.from(set).map(function(n){return h('option',{value:n})}));
+}
+function renderTitle(){
+  $('form-title').textContent=draft.date===ymd(new Date())?'오늘 한 운동':mdw(draft.date).md+' 운동 기록';
+}
+function updateDateNote(){
+  $('date-note').hidden=!(sessions.has(draft.date)&&loadedFor!==draft.date);
+  renderTitle();
+  refreshOx();
+}
+function loadIntoDraft(date){
+  var s=sessions.get(date);
+  if(!s)return;
+  draft={
+    date:date,
+    focus:(s.focus||[]).slice(),
+    exercises:(s.exercises||[]).map(function(ex){return{name:ex.name||'',muscle:recMuscle(ex),auto:!ex.muscle||ex.muscle===classify(ex.name),sets:(ex.sets||[]).map(function(x){return{kg:String(x.kg),reps:String(x.reps),drops:(x.drops||[]).map(function(d){return{kg:String(d.kg),reps:String(d.reps)}})}})}}),
+    durationMin:s.durationMin==null?'':String(s.durationMin),
+    condition:s.condition||0,
+    memo:s.memo||'',
+    more:loadMore(s)
+  };
+  if(!draft.exercises.length)draft.exercises.push({name:'',sets:[blankSet()]});
+  draft.exercises.forEach(function(ex){if(!ex.sets.length)ex.sets.push(blankSet())});
+  loadedFor=date;dirty=false;
+  syncStatic();
+}
+function setStatus(text,err){
+  var el=$('status');el.textContent=text;el.className=err?'err':'';
+}
+
+/* ---------- save / delete ---------- */
+function buildRecord(){
+  var exercises=draft.exercises.map(function(ex){
+    return{name:ex.name.trim(),muscle:muscleOf(ex),sets:ex.sets.map(function(s){
+      var r={kg:num(s.kg),reps:num(s.reps)};
+      var dr=(s.drops||[]).map(function(d){return{kg:num(d.kg),reps:num(d.reps)}}).filter(function(d){return d.reps>0});
+      if(dr.length)r.drops=dr;
+      return r;
+    }).filter(function(s){return s.reps>0})};
+  }).filter(function(ex){return ex.name&&ex.sets.length});
+  var dur=num(draft.durationMin);
+  return{
+    date:draft.date,
+    focus:draft.focus.slice(),
+    durationMin:dur>0?dur:null,
+    condition:draft.condition||null,
+    exercises:exercises,
+    more:moreFor(exercises),
+    memo:draft.memo.trim(),
+    updatedAt:new Date().toISOString()
+  };
+}
+async function save(){
+  if(!db||saving||!canWrite)return;
+  var rec=buildRecord();
+  if(!rec.exercises.length&&!rec.focus.length&&!rec.durationMin&&!rec.memo){
+    setStatus('종목, 부위, 시간, 메모 중 하나는 입력해 주세요.',true);return;
+  }
+  saving=true;$('save').disabled=true;setStatus('저장하는 중…');
+  try{
+    await db.doc('sessions/'+rec.date).set(rec);
+    dirty=false;loadedFor=rec.date;updateDateNote();
+    setStatus(mdw(rec.date).md+' 기록을 저장했어요.');
+  }catch(e){
+    var code=e&&e.code;
+    setStatus(code==='quota_exceeded'?'저장 공간이 가득 찼어요. 오래된 기록을 삭제해 주세요.':code==='revoked'?'이 페이지의 저장 권한이 바뀌었어요. 다시 열어 주세요.':'저장하지 못했어요. 잠시 후 다시 시도해 주세요.',true);
+  }finally{
+    saving=false;$('save').disabled=!canWrite;
+  }
+}
+function arm(date,btn){
+  if(btn.dataset.armed){
+    db.doc('sessions/'+date).delete().then(function(){
+      if(loadedFor===date)loadedFor=null;
+      updateDateNote();
+    }).catch(function(){setStatus('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.',true)});
+    return;
+  }
+  btn.dataset.armed='1';btn.textContent='정말 삭제';btn.classList.add('danger');
+  setTimeout(function(){
+    if(btn.isConnected){delete btn.dataset.armed;btn.textContent='삭제';btn.classList.remove('danger')}
+  },3000);
+}
+
+/* ---------- history + stats ---------- */
+function renderHistory(){
+  $('pager').hidden=true;$('week-label').hidden=true;
+  var box=$('hist');
+  box.replaceChildren();
+  if(!sessions.size){
+    box.append(h('p',{class:'empty'},'아직 저장된 기록이 없어요. 첫 운동을 저장하면 날짜순으로 여기에 쌓입니다.'));
+    return;
+  }
+  var allDates=Array.from(sessions.keys()).sort().reverse();
+  var weeks=[],wmap={};
+  allDates.forEach(function(d){var k=weekStart(d);if(!wmap[k]){wmap[k]=[];weeks.push(k)}wmap[k].push(d)});
+  var pages=weeks.length;
+  if(histPage>=pages)histPage=pages-1;
+  if(histPage<0)histPage=0;
+  var wk=weeks[histPage];
+  renderPager(pages);
+  renderWeekLabel(wk,wmap[wk].length);
+  wmap[wk].forEach(function(date){
+    var s=sessions.get(date),f=mdw(date);
+    var meta=h('div',{class:'meta'});
+    (s.focus||[]).forEach(function(t){meta.append(h('span',{class:'tag'},t))});
+    if(s.durationMin)meta.append(h('span',null,s.durationMin+'분'));
+    var v=volume(s);
+    if(v>0)meta.append(h('span',null,Math.round(v).toLocaleString('ko-KR')+'kg'));
+    if(s.condition){
+      var dots=h('span',{class:'dots',role:'img','aria-label':'컨디션 '+s.condition+'/5'});
+      for(var n=1;n<=5;n++)dots.append(h('i',{class:n<=s.condition?'on':''}));
+      meta.append(dots);
+    }
+    var lifts=h('ul',{class:'lifts'});
+    var exs=s.exercises||[],lastIdx={};
+    exs.forEach(function(ex,i){lastIdx[recMuscle(ex)]=i});
+    exs.forEach(function(ex,i){
+      var m=recMuscle(ex);
+      var v=lastIdx[m]===i?((s.more&&s.more[m])||ex.more||''):'';
+      var mb=v==='O'?h('span',{class:'pill o'},m+' · O 더 할 수 있었음'):v==='X'?h('span',{class:'pill x'},m+' · X 더 할 수 없었음'):null;
+      lifts.append(h('li',null,h('b',null,ex.name),' ',h('span',null,fmtSets(ex.sets||[])),mb?' ':null,mb));
+    });
+    var main=h('div',{class:'entry-main'},meta,(s.exercises||[]).length?lifts:null,s.memo?h('p',{class:'memo'},s.memo):null);
+    var edit=h('button',{type:'button',class:'btn ghost',onClick:function(){
+      loadIntoDraft(date);
+      $('form-title').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    }},'수정');
+    var del=h('button',{type:'button',class:'btn ghost',disabled:!canWrite,onClick:function(e){arm(date,e.currentTarget)}},'삭제');
+    box.append(h('article',{class:'entry'},
+      h('div',{class:'entry-date'},h('span',{class:'md'},f.md),h('span',{class:'wd'},f.wd)),
+      main,
+      h('div',{class:'entry-actions'},edit,del)
+    ));
+  });
+}
+function weekStart(s){
+  var d=parseYmd(s);
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  return ymd(d);
+}
+function weekText(k){
+  var m=parseYmd(k);
+  var th=new Date(m.getFullYear(),m.getMonth(),m.getDate()+3);
+  var e=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6);
+  return (th.getMonth()+1)+'월 '+Math.ceil(th.getDate()/7)+'주차 · '+(m.getMonth()+1)+'/'+m.getDate()+' ~ '+(e.getMonth()+1)+'/'+e.getDate();
+}
+function renderWeekLabel(k,n){
+  var el=$('week-label');
+  el.hidden=false;
+  el.textContent=weekText(k)+' · '+n+'회 운동';
+}
+function renderPager(pages){
+  var p=$('pager');
+  if(pages<=1){p.hidden=true;return}
+  p.hidden=false;
+  p.replaceChildren(
+    h('button',{type:'button',class:'btn ghost sm',disabled:histPage===0,onClick:function(){goPage(histPage-1)}},'‹ 최근'),
+    h('span',{class:'pager-n'},(histPage+1)+' / '+pages+'주'),
+    h('button',{type:'button',class:'btn ghost sm',disabled:histPage>=pages-1,onClick:function(){goPage(histPage+1)}},'이전 주 ›'));
+}
+function goPage(n){
+  histPage=n;renderHistory();
+  $('hist-title').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+function renderStats(){
+  var now=new Date();
+  var off=(now.getDay()+6)%7;
+  var start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-off);
+  var end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+6);
+  var a=ymd(start),b=ymd(end),cnt=0,vol=0;
+  sessions.forEach(function(s,d){if(d>=a&&d<=b){cnt++;vol+=volume(s)}});
+  $('st-week').textContent=cnt+'회';
+  $('st-vol').textContent=Math.round(vol).toLocaleString('ko-KR')+'kg';
+  $('st-all').textContent=sessions.size+'일';
+}
+
+/* ---------- wiring ---------- */
+function setDate(v){
+  if(!v){$('f-date').value=draft.date;return}
+  draft.date=v;
+  $('f-date').value=v;
+  if(!dirty){
+    if(sessions.has(v))loadIntoDraft(v);
+    else{draft=newDraft(v);loadedFor=null;syncStatic()}
+  }else{
+    updateDateNote();refreshHints();
+  }
+}
+function shiftDate(n){
+  var d=parseYmd(draft.date);
+  d.setDate(d.getDate()+n);
+  setDate(ymd(d));
+}
+$('f-date').addEventListener('change',function(e){setDate(e.target.value)});
+$('d-prev').addEventListener('click',function(){shiftDate(-1)});
+$('d-next').addEventListener('click',function(){shiftDate(1)});
+$('d-today').addEventListener('click',function(){setDate(ymd(new Date()))});
+$('f-duration').addEventListener('input',function(e){draft.durationMin=e.target.value;dirty=true});
+$('f-memo').addEventListener('input',function(e){draft.memo=e.target.value;dirty=true});
+$('add-ex').addEventListener('click',function(){
+  draft.exercises.push({name:'',sets:[blankSet()]});
+  dirty=true;renderExercises();
+  var el=$('ex'+(draft.exercises.length-1)+'-name');
+  if(el)el.focus();
+});
+$('save').addEventListener('click',save);
+
+document.documentElement.lang='ko';
+var d0=new Date();
+$('today').textContent=(d0.getMonth()+1)+'/'+d0.getDate()+' '+DAYS[d0.getDay()]+'요일';
+syncStatic();
+refreshNames();
+
+function noStore(){
+  canWrite=false;
+  $('hist').replaceChildren(h('p',{class:'empty'},'이 브라우저에서는 저장 공간을 쓸 수 없어요. 일반 브라우저(사생활 보호 모드 아님)로 열어 주세요.'));
+  setStatus('지금은 저장할 수 없어요.',true);
+}
+var KEY='workout-log-sessions-v1';
+function readAll(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+function writeAll(o){localStorage.setItem(KEY,JSON.stringify(o))}
+var listeners=[];
+function emit(){
+  var all=readAll();
+  var docs=Object.keys(all).sort().reverse().slice(0,500).map(function(id){var v=all[id];return{id:id,exists:true,data:function(){return v}}});
+  var snap={docs:docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}};
+  listeners.forEach(function(fn){fn(snap)});
+}
+var localDb={
+  doc:function(path){var id=path.split('/')[1];return{
+    set:function(rec){var all=readAll();all[id]=JSON.parse(JSON.stringify(rec));writeAll(all);emit();return Promise.resolve()},
+    delete:function(){var all=readAll();delete all[id];writeAll(all);emit();return Promise.resolve()}
+  }},
+  collection:function(){var q={orderBy:function(){return q},limit:function(){return q},
+    onSnapshot:function(fn){listeners.push(fn);setTimeout(emit,0);return function(){}}};return q}
+};
+function validRec(r){return r&&typeof r==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Array.isArray(r.exercises)}
+$('bk-out').addEventListener('click',function(){
+  var all=readAll(),n=Object.keys(all).length;
+  if(!n){setStatus('백업할 기록이 없어요.',true);return}
+  var blob=new Blob([JSON.stringify({app:'workout-log',version:1,sessions:all},null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='운동기록-백업-'+ymd(new Date())+'.json';
+  document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
+  setStatus(n+'개 기록을 백업 파일로 저장했어요.');
+});
+$('bk-in').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  f.text().then(function(txt){
+    var o=JSON.parse(txt),src=o&&o.sessions?o.sessions:o,all=readAll(),n=0;
+    Object.keys(src||{}).forEach(function(k){var r=src[k];if(validRec(r)){all[r.date]=r;n++}});
+    if(!n)throw new Error('empty');
+    writeAll(all);emit();setStatus(n+'개 기록을 불러왔어요. 같은 날짜는 백업 내용으로 바뀌었어요.');
+  }).catch(function(){setStatus('백업 파일을 읽지 못했어요. 이 앱에서 저장한 백업 파일인지 확인해 주세요.',true)})
+    .finally(function(){e.target.value=''});
+});
+function init(){
+  try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){noStore();return}
+  db=localDb;
+  $('save').disabled=false;
+  db.collection('sessions').orderBy('date','desc').limit(500).onSnapshot(function(snap){
+    sessions=new Map(snap.docs.map(function(d){return[d.id,d.data()]}));
+    loaded=true;$('load-note').hidden=true;
+    if(!dirty&&loadedFor!==draft.date&&sessions.has(draft.date))loadIntoDraft(draft.date);
+    renderHistory();renderStats();refreshNames();refreshHints();updateDateNote();
+  });
+}
+init();
+})();
+</script>
+
+</body></html>
