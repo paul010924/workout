@@ -445,7 +445,7 @@ function renderExercises(){
   draft.exercises.forEach(function(ex,i){
     var hint=h('p',{class:'hint',id:'ex'+i+'-hint'},hintText(ex.name));
     var name=h('input',{type:'text',id:'ex'+i+'-name',list:'names',autocomplete:'off',lang:'ko',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:'종목 이름 (예: 벤치프레스)',value:ex.name,'aria-label':(i+1)+'번째 종목 이름',onInput:function(e){
-      ex.name=e.target.value;markDirty();hint.textContent=hintText(ex.name);
+      ex.name=e.target.value;markDirty();hint.textContent=hintText(ex.name);renderBar();
     },onChange:function(){
       var sl=$('ex'+i+'-muscle');
       if(sl)sl.value=muscleOf(ex);
@@ -671,7 +671,13 @@ function renderBar(){
   var bar=$('tbar'),act=$('tbar-act');
   var run=runningSet();
   var hasSets=allSets().some(function(x){return x.ex.name.trim()});
-  if(!hasSets){bar.hidden=true;act.replaceChildren();document.body.classList.remove('hasbar');return}
+  if(!hasSets){
+    bar.hidden=false;bar.className='tbar rest';
+    $('tbar-lbl').textContent='종목을 입력하면 시작할 수 있어요';
+    $('tbar-time').textContent='–';
+    act.replaceChildren(h('button',{type:'button',class:'btn primary',disabled:true},'세트 시작'));
+    document.body.classList.add('hasbar');return;
+  }
   bar.hidden=false;
   if(run){
     bar.className='tbar';
